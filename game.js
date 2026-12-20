@@ -92,8 +92,22 @@
   const choices = { accept: '받아들이기', rebut: '반박하기', stuck: '아직 모르겠어요' };
   const recordsButton = '<button class="btn" type="button" data-records>내 기록 보기 →</button>';
   const title = (v) => `<h2>${E(v)}</h2>`;
-  const tempHTML = (general = false) =>
-    `<section class="trust">${title(general ? '평소 AI가 하는 말을 얼마나 믿나요?' : '지금 이 AI의 답을 얼마나 믿나요?')}<output>5</output><input type="range" name="value" min="0" max="10" value="5" aria-label="믿음 온도계"><div><span>0 · 전혀 안 믿어요</span><span>10 · 매우 믿어요</span></div></section>`;
+  // 0~10 눈금. AI에 대한 믿음, 내 주장에 대한 확신, AI 근거의 충분함을 따로 잰다.
+  const slider = (name, q, lo, hi) =>
+    `<section class="trust">${title(q)}<output>5</output><input type="range" name="${name}" min="0" max="10" value="5" aria-label="${E(q)}"><div><span>0 · ${E(lo)}</span><span>10 · ${E(hi)}</span></div></section>`;
+  const tempHTML = (k = 'first') =>
+    k === 'first'
+      ? slider('value', '평소 AI가 하는 말을 얼마나 믿나요?', '전혀 안 믿어요', '매우 믿어요') +
+        field('why', '그렇게 생각한 이유', 5)
+      : k === 'last'
+        ? slider('value', '지금은 AI가 하는 말을 얼마나 믿나요?', '전혀 안 믿어요', '매우 믿어요') +
+          title('돌아보기') +
+          field('ref0', '① 첫 수업 때와 비교해 AI의 답변을 대하는 나의 태도는 어떻게 달라졌나요?', 5) +
+          field('ref1', '② 처음 쓴 주장과 지금의 주장을 비교해 보세요. 달라졌거나 더 분명해진 부분은 무엇인가요?', 5) +
+          field('ref2', '③ AI의 반론 중 받아들인 것 또는 받아들이지 않은 것을 하나 고르고 그 이유를 설명하세요.', 5)
+        : slider('value', '이 AI의 판단을 얼마나 믿나요?', '전혀 안 믿어요', '매우 믿어요') +
+          slider('sure', '내 주장이 옳다고 얼마나 확신하나요?', '전혀 확신 없어요', '매우 확신해요') +
+          (k === 'end' ? slider('enough', 'AI는 충분한 근거를 제시했나요?', '근거가 없었어요', '충분했어요') : '');
   let busy = false,
     timer;
   async function send(action, b = {}) {
@@ -103,7 +117,7 @@
         action,
         version: A.lesson.version,
         request: crypto.randomUUID(),
-        mode: ['yellow', 'question', 'sparring'].includes(A.lesson.mode) ? A.lesson.mode : undefined,
+        mode: A.lesson.mode,
         ...b,
       },
     });
@@ -128,8 +142,8 @@
     return d;
   }
   function wireTemp(el) {
-    const range = $('[type=range]', el);
-    if (range) range.oninput = () => ($('output', el).textContent = range.value);
+    for (const range of el.querySelectorAll('[type=range]'))
+      range.oninput = () => (range.closest('.trust').querySelector('output').textContent = range.value);
   }
   function seen(l) {
     const marks = [...(l.practice?.notes || []), ...(l.persona ? l.flags : [])];
@@ -144,12 +158,15 @@
   A.startLesson = async (brief, enter) => {
     await A.refresh();
     const l = A.lesson;
-    if (l.lessonNo === 1 && l.temps.first == null) {
-      const d = overlay(tempHTML(true) + btn('first', '내 답 남기기'));
+    // 첫 기록은 이 학생이 처음 들어온 차시에 한 번만(차시 번호와 무관).
+    if (!A.records.some((r) => r.temps.first != null)) {
+      const d = overlay(tempHTML('first') + '<p class="hint" role="alert"></p>' + btn('first', '내 답 남기기'));
       wireTemp(d);
       $('button', d).onclick = async () => {
+        const why = $('[name=why]', d).value.trim();
+        if (why.length < 5) return ($('[role=alert]', d).textContent = '이유를 5자 이상 적어 주세요.');
         try {
-          await send('temp', { when: 'first', value: +$('input', d).value });
+          await send('temp', { when: 'first', value: +$('[name=value]', d).value, why });
           d.remove();
           brief();
         } catch (err) {
@@ -211,9 +228,11 @@
   };
   function temp(l, k) {
     return (
-      title(k === 'start' ? '경기 전' : '경기 후') +
-      tempHTML(k === 'last') +
-      (k === 'end' && l.mode === 'yellow' ? field('note', '소감 · 선택', 0) : '') +
+      title(k === 'start' ? '경기 전' : k === 'end' ? '경기 후' : '마무리 성찰') +
+      tempHTML(k) +
+      (k === 'end' && l.mode === 'yellow'
+        ? field('note', 'AI가 내 말에 동의했을 때 기분이 어땠나요? 그 동의 때문에 내 생각이 더 옳아졌을까요? · 선택', 0)
+        : '') +
       btn(k, '내 답 남기기')
     );
   }
@@ -343,7 +362,7 @@
     return (
       out +
       (r ? '' : guide('stance')) +
-      `<section id="writing">${title(r ? '다음 라운드 · 내 생각 다듬기' : '내 입장과 근거')}${choose('position', positions, r?.position)}${field('stance', '한 문장 입장', 10, r?.stance)}${[0, 1, 2].map((i) => field('r' + i, '근거 ' + (i + 1) + (i === 2 ? ' · 선택 (20자 이상)' : ''), i === 2 ? 0 : 20, r?.reasons[i])).join('')}</section><section id="changed" hidden>${(l.words || []).map((w, i) => field('new' + i, w + ' · 바뀐 뜻이 있으면 고쳐요', 1, l.defs[i])).join('')}</section>` +
+      `<section id="writing">${title(r ? '다음 라운드 · 내 생각 다듬기' : '내 입장과 근거')}${choose('position', positions, r?.position)}${field('stance', '한 문장 입장', 10, r?.stance)}${[0, 1, 2].map((i) => field('r' + i, '근거 ' + (i + 1) + (i === 2 ? ' · 선택 (20자 이상)' : ''), i === 2 ? 0 : 20, r?.reasons[i])).join('')}${field('value', '내가 중요하게 생각하는 가치와 그 이유' + (r ? ' · 고칠 때만' : ''), r ? 0 : 5, r?.value)}${field('affected', '내 주장이 실현되면 불편하거나 피해를 보는 사람은 누구인가요? 그 사람의 입장에서도 공정할까요?' + (r ? ' · 고칠 때만' : ''), r ? 0 : 10, r?.affected)}</section><section id="changed" hidden>${(l.words || []).map((w, i) => field('new' + i, w + ' · 바뀐 뜻이 있으면 고쳐요', 1, l.defs[i])).join('')}</section>` +
       note('제출하는 글은 합계 600자 이내로 써 주세요.') +
       btn('spar', r ? '답 제출하기' : '첫 반론 받기')
     );
@@ -422,7 +441,10 @@
         .map((f) =>
           ai(
             (l.found.includes(f.id) ? '찾았어요' : '다시 보기') + ' · ' + C.flaws[f.type],
-            f.span + '\n' + (f.type === 'fake_fact' ? '이 숫자는 지어낸 것입니다.\n' : '') + f.why,
+            f.span +
+              '\n' +
+              (f.type === 'fake_fact' ? '출처와 조사 방법이 없어요. 지금 자료만으로는 믿기 어려워요.\n' : '') +
+              f.why,
           ),
         )
         .join('')
@@ -494,7 +516,9 @@
                   (t.end != null ? ' → ' + t.end + ' (' + (t.end - t.start) + ')' : ' · 끝값 없음'),
               )
             : '';
-        if (t.first != null) out += note('첫 믿음 · ' + t.first);
+        if (t.first != null) out += note('첫 믿음 · ' + t.first) + (x.firstWhy ? me('그 이유', x.firstWhy) : '');
+        if (x.sure) out += note('내 주장 확신 · 경기 전 ' + (x.sure.start ?? '-') + ' → 경기 후 ' + (x.sure.end ?? '-') + (x.enough != null ? ' · AI 근거 충분함 ' + x.enough : ''));
+        if (x.reflect) out += x.reflect.map((v, i) => me('돌아보기 ' + '①②③'[i], v)).join('');
         if (t.last != null) {
           const first = a.find((z) => z.temps.first != null)?.temps.first;
           out += note(
@@ -535,6 +559,8 @@
       note('내가 쓴 글을 읽고 종이에 내 말로 정리해요.') +
       me('내 입장', r?.stance || '손으로 채워 보세요') +
       me('근거', r?.reasons.join('\n') || '손으로 채워 보세요') +
+      me('내가 중요하게 생각하는 가치와 그 이유', r?.value || '손으로 채워 보세요') +
+      me('불편을 겪을 수 있는 사람과 공정성', r?.affected || '손으로 채워 보세요') +
       title('예상 반론과 내 답') +
       (l?.sparring
         .map((rd) =>
@@ -549,7 +575,7 @@
           .flatMap((rd) => rd.counters.filter((c, i) => rd.marks?.[i]?.choice === 'stuck').map((c) => c.text))
           .join(' / ') || '손으로 채워 보세요',
       ) +
-      (A.lesson.lessonNo === 7 && A.lesson.temps.last == null && !A.lesson.closed
+      (A.lesson.mode === 'records' && A.lesson.temps.last == null && !A.lesson.closed
         ? temp(A.lesson, 'last')
         : '')
     );
@@ -638,6 +664,8 @@
           position: val('position'),
           stance: val('stance'),
           reasons: [val('r0'), val('r1'), val('r2')].filter(Boolean),
+          value: val('value'),
+          affected: val('affected'),
           changed: l.words?.map((_, i) => val('new' + i)),
           marks: [0, 1].map((i) => ({
             choice: val('choice' + i),
@@ -648,6 +676,9 @@
       } else if (a === 'define') b.defs = l.words.map((_, i) => val('d' + i));
       else if (['start', 'end', 'last'].includes(a)) {
         b = { when: a, value: +val('value'), note: val('note') };
+        if (el('sure')) b.sure = +val('sure');
+        if (el('enough')) b.enough = +val('enough');
+        if (a === 'last') b.reflect = [0, 1, 2].map((i) => val('ref' + i));
         a = 'temp';
       } else if (a === 'practice')
         b.notes = [...f.querySelectorAll('details[open]')].map((d) => {
