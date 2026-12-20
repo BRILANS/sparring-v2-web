@@ -1,0 +1,418 @@
+.playbook,
+.between {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.playbook {
+  padding-bottom: 36px;
+}
+.playbook h2,
+.between h2 {
+  font-size: 21px;
+  line-height: 1.35;
+  margin: 24px 0 12px;
+}
+.playbook .btn,
+.between .btn {
+  margin: 8px 6px 6px 0;
+}
+.playbook .hint,
+.between .hint {
+  font-size: 15px;
+  margin: 8px 0 16px;
+  line-height: 1.6;
+}
+.playbook select,
+.playbook textarea {
+  width: 100%;
+  margin: 8px 0;
+  font-size: 16px;
+}
+.playbook textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+.line {
+  display: block;
+  font-weight: 700;
+  margin-top: 12px;
+}
+.say {
+  padding: 14px 18px;
+  margin: 14px 5% 14px 0;
+  border: 1px solid var(--line-3);
+  background: #232326;
+  border-radius: 5px 20px 20px 20px;
+}
+.say b,
+.say small {
+  display: block;
+  font-size: 14px;
+  color: #e5c573;
+  margin-bottom: 5px;
+}
+.say div {
+  white-space: pre-wrap;
+}
+.say.mine {
+  background: var(--ink);
+  color: #151515;
+  margin: 12px 0 12px 7%;
+  border-radius: 20px 5px 20px 20px;
+}
+.mine b {
+  color: #554832;
+}
+.playbook details summary {
+  cursor: pointer;
+  padding: 5px 0;
+  font-weight: 700;
+}
+.playbook details[open] summary {
+  margin-bottom: 12px;
+}
+.playbook .answer {
+  margin: 0 0 30px 6%;
+}
+.pick {
+  cursor: pointer;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14px;
+  color: #e5c573;
+  padding: 12px 0 0;
+}
+.pick input {
+  width: 21px;
+  height: 21px;
+  accent-color: #f1cc6a;
+}
+.playbook .progress {
+  position: sticky;
+  top: 0;
+  background: #161616;
+  color: #f8d473;
+  font-weight: 700;
+  padding: 8px 0;
+  z-index: 1;
+}
+.trust {
+  margin: 14px 0 24px;
+}
+.trust input {
+  display: block;
+  width: 100%;
+  accent-color: #f4cb65;
+  min-height: 44px;
+}
+.trust output {
+  font: 700 42px var(--mono);
+  color: #f4cb65;
+}
+.trust div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.dex {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dex > div {
+  border: 1px dashed #666;
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--dim);
+}
+.dex small {
+  display: block;
+  font-size: 13px;
+}
+.dex .lit {
+  background: #f4cb65;
+  color: #191817;
+  font-weight: 800;
+  border-style: solid;
+}
+.between {
+  background: #171717;
+  border: 1px solid #666;
+  border-radius: 16px;
+  width: min(540px, 92vw);
+  padding: 24px;
+  max-height: 78dvh;
+}
+.between::backdrop {
+  background: #101010ed;
+}
+.playbook [role='alert'] {
+  color: #ffb798;
+}
+.view .panel-head h1 {
+  overflow-wrap: anywhere;
+  max-height: 20vh;
+  overflow: auto;
+}
+.playbook [hidden] {
+  display: none !important;
+}
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 860px) {
+  .playbook {
+    font-size: 16px;
+  }
+  .say {
+    margin-right: 0;
+  }
+  .panel-head h1 {
+    font-size: 21px;
+  }
+}
+
+.between::backdrop {
+  top: 42px;
+}
+
+.match-result {
+  padding: 18px 20px;
+  background: #292728;
+  border: 1px solid #796949;
+  border-radius: 16px;
+}
+.match-result b {
+  font: 700 15px var(--mono);
+  color: #e5c573;
+}
+.match-result strong {
+  display: block;
+  margin: 5px 0 12px;
+  font-size: clamp(19px, 2vw, 25px);
+}
+.match-result div {
+  display: flex;
+  gap: 7px;
+}
+.match-result i {
+  height: 16px;
+  flex: 1;
+  transform: skew(-12deg);
+  border: 1px solid #8f8371;
+}
+.match-result .wet {
+  background: #f4cb65;
+}
+#today span:first-child {
+  min-width: 5.5em;
+}
+
+.playbook .example {
+  margin: 8px 0 14px;
+  border-left: 3px solid #e5c573;
+  background: #e5c5730c;
+  border-radius: 0 8px 8px 0;
+}
+.playbook .example button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.example button b {
+  color: #e5c573;
+}
+.example button span {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 14px;
+}
+.example button span::after {
+  content: ' ＋';
+}
+.example button[aria-expanded='true'] span::after {
+  content: ' －';
+}
+.playbook .example p {
+  font-size: 16px;
+  margin: 0;
+  padding: 0 14px 12px;
+}
+
+#goal-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-items: safe center;
+}
+.goal-inner {
+  padding: 28px 0;
+  text-align: center;
+  word-break: keep-all;
+}
+#goal-title {
+  font-size: clamp(18px, 3vw, 26px);
+  letter-spacing: -0.04em;
+  margin: 0 0 32px;
+  color: #e5c573;
+}
+#goal-roll .goal-number {
+  font: 900 clamp(76px, 14vh, 142px) / 1 var(--mono);
+  letter-spacing: -0.08em;
+  color: #e5c573;
+}
+#goal-roll .goal-text {
+  font-size: clamp(19px, 4.4vw, 44px);
+  font-weight: 900;
+  margin: 28px auto 34px;
+  letter-spacing: -0.045em;
+  line-height: 1.4;
+}
+#goal-roll span {
+  display: inline-block;
+  width: 0.96em;
+  text-align: center;
+}
+#goal-roll .latin {
+  width: 0.65em;
+}
+#goal-roll .gap {
+  width: 0.27em;
+}
+#goal-roll .spinning {
+  color: #d3bb8b;
+  opacity: 0.75;
+  transform: translateY(-0.04em);
+}
+#goal-pick h3 {
+  font-size: clamp(21px, 4vw, 34px);
+  margin: 0 0 30px;
+  letter-spacing: -0.04em;
+}
+#goal-choices {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 510px);
+  margin: auto;
+}
+#goal-choices button,
+.drill-option {
+  color: var(--ink);
+  border: 1px solid #54524c;
+  background: #202020;
+  border-radius: 12px;
+  width: 100%;
+  cursor: pointer;
+  line-height: 1.5;
+  text-align: left;
+  font-weight: 700;
+  padding: 16px;
+}
+#goal-choices button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(16px, 2.6vw, 20px);
+  padding: 20px;
+}
+#goal-choices b,
+.drill-count {
+  font-family: var(--mono);
+  color: #e5c573;
+  letter-spacing: 0.08em;
+}
+#goal-choices i {
+  margin-left: auto;
+  font-style: normal;
+}
+#goal-choices button:is(:hover, :focus-visible),
+.drill-option:enabled:is(:hover, :focus-visible) {
+  border-color: #e5c573;
+  background: #2e2a21;
+}
+.drill-rule {
+  display: grid;
+  grid-template-columns: 8em 1fr;
+  gap: 12px;
+  border-top: 1px solid var(--line-3);
+  padding: 14px 0;
+}
+.drill-rule b,
+.drill-step p {
+  color: #e5c573;
+}
+.drill-step h3,
+.drill h3 {
+  font-size: 17px;
+  margin: 20px 0 8px;
+}
+.drill-step p {
+  margin: 4px 0 12px;
+  font-size: 15px;
+}
+.drill-option {
+  font-size: 16px;
+  margin: 4px 0;
+}
+.drill-option:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.drill-option.right {
+  opacity: 1;
+  border-color: #e5c573;
+  background: #302c20;
+}
+.drill-option.right::before {
+  content: '✓　';
+  color: #e5c573;
+}
+.writing-count,
+.note-total {
+  font-size: 14px;
+  color: #e5c573;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.writing-count {
+  float: right;
+}
+.writing-count.ready {
+  color: #a6e1c2;
+}
+.note-total {
+  display: block;
+  margin: 12px 0;
+  color: var(--ink-2);
+}
+.note-total.over {
+  color: #ffab93;
+}
+@media (max-width: 540px) {
+  .drill-rule {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #goal-choices button {
+    gap: 10px;
+    padding: 16px 10px;
+  }
+}

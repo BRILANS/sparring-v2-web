@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<title>생각 스파링</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=briefing3">
+<style>
+/* ---------- 입장(오프닝) ---------- */
+#view-join { flex: 1; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #2e2e2c 0%, #151515 55%, #090909 100%); }
+.intro-shake, .intro-zoom { position: absolute; inset: 0; }
+.intro-zoom { transform-origin: 50% 50px; }
+.gloves { position: absolute; left: 0; right: 0; top: 40px; height: 220px; transform-origin: 50% 110px; }
+.glove { position: absolute; top: 0; width: 286px; height: 220px; fill: var(--ink); }
+.glove svg { width: 100%; height: 100%; display: block; }
+.glove.l { left: calc(50% - 264px); }
+.glove.r { left: calc(50% - 22px); }
+.glove.r svg { transform: scaleX(-1); }
+.glove.l .rec { transform: translateX(-14px); }
+.glove.r .rec { transform: translateX(14px); }
+.ring { position: absolute; left: 50%; top: 110px; border-radius: 50%; border: 3px dotted var(--ink); opacity: 0; }
+.ring.a { width: 280px; height: 280px; margin: -140px 0 0 -140px; }
+.ring.b { width: 190px; height: 190px; margin: -95px 0 0 -95px; border-width: 2px; }
+.titles { position: absolute; left: 0; right: 0; top: 284px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.titles .t1 { font-family: var(--mono); font-size: 15px; color: var(--dim); letter-spacing: .3em; }
+.titles .t2 { font-weight: 900; font-size: 68px; letter-spacing: .02em; line-height: 1.15; }
+.titles .t3 { font-size: 17px; color: var(--dim); }
+.titles .t2wrap { display: inline-flex; align-items: center; }
+.titles .caret { width: 4px; height: 56px; margin-left: 10px; }
+.join { position: absolute; left: 0; right: 0; top: 466px; display: flex; flex-direction: column; align-items: center; padding: 0 16px; }
+.join form { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; justify-content: center; }
+.join label { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 13px; color: var(--dim); }
+.join input { height: 58px; background: var(--field); border: 1.5px solid var(--line-3); border-radius: 8px; color: var(--ink); font-family: var(--mono); font-size: 26px; text-align: center; }
+.join input:focus { outline: none; border-color: var(--ink); }
+.join #code { width: 230px; letter-spacing: .35em; }
+.join #seat { width: 120px; }
+.join .btn { min-height: 58px; border-radius: 8px; font-size: 18px; padding: 0 28px; }
+.join .note { margin-top: 14px; font-family: var(--mono); font-size: 13px; color: #9a978e; text-align: center; }
+.join .err { margin-top: 12px; border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 16px; font-weight: 700; }
+.dark, .flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.dark { background: #000; z-index: 5; }
+.flash { background: var(--ink); z-index: 4; }
+.skip-hint { position: absolute; right: 20px; bottom: 16px; font-family: var(--mono); font-size: 13px; color: var(--mute); z-index: 6; display: none; }
+
+/* 처음 한 번만 재생. 다 끝난 모습이 기본 모양이다. */
+.play .dark { animation: o-dark .3s linear .35s both; opacity: 1; }
+.play .glove .fly { animation: o-fly .4s cubic-bezier(.6, 0, .3, 1) .35s both; }
+.play .glove.r .fly { animation-name: o-fly-r; }
+.play .glove .rec { animation: o-rec .55s ease-out .75s both; }
+.play .glove.r .rec { animation-name: o-rec-r; }
+.play .gloves { animation: o-punch .5s ease-out .75s both; }
+.play .ring.a { animation: o-ring 1s ease-out .75s both; }
+.play .ring.b { animation: o-ring .9s ease-out .85s both; }
+.play .intro-shake { animation: o-shake .45s linear .75s both; }
+.play .flash { animation: o-flash .4s linear .75s both; }
+.play .t1 { animation: o-type .4s steps(14, end) 2s both; }
+.play .t2 { animation: o-type .8s steps(6, end) 2.5s both; }
+.play .t3 { animation: o-type .5s steps(18, end) 3.4s both; }
+.play .titles .caret { animation: o-show .01s linear 3.3s both, caret 1s steps(1) 3.3s infinite; }
+.play .intro-zoom { animation: o-zoom .65s cubic-bezier(.6, 0, .2, 1) 4.1s both; }
+.play .join { animation: o-in .45s ease-out 4.7s both; }
+.play .skip-hint { display: block; animation: o-out .3s linear 4.5s both; }
+@keyframes o-dark { from { opacity: 1; } to { opacity: 0; } }
+@keyframes o-fly { from { transform: translateX(-900px); } to { transform: translateX(0); } }
+@keyframes o-fly-r { from { transform: translateX(900px); } to { transform: translateX(0); } }
+@keyframes o-rec { 0% { transform: translateX(0); } 35% { transform: translateX(-34px); } 100% { transform: translateX(-14px); } }
+@keyframes o-rec-r { 0% { transform: translateX(0); } 35% { transform: translateX(34px); } 100% { transform: translateX(14px); } }
+@keyframes o-punch { 0% { transform: scale(1.42); } 100% { transform: scale(1); } }
+@keyframes o-ring { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes o-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-9px, 5px); } 40% { transform: translate(7px, -6px); } 60% { transform: translate(-4px, 3px); } 80% { transform: translate(3px, -2px); } }
+@keyframes o-flash { 0% { opacity: .3; } 100% { opacity: 0; } }
+@keyframes o-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes o-show { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes o-zoom { from { transform: scale(1.6); } to { transform: scale(1); } }
+@keyframes o-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes o-out { from { opacity: 1; } to { opacity: 0; } }
+/* 장갑이 날아오기 전에는 커진 모습에서 시작 */
+.play .gloves { transform: scale(1.35); }
+
+@media (max-height: 700px) {
+  .gloves { top: 20px; transform: scale(.8); }
+  .titles { top: 230px; }
+  .titles .t2 { font-size: 54px; }
+  .join { top: 390px; }
+}
+@media (max-width: 700px) {
+  .glove { width: 180px; height: 138px; }
+  .glove.l { left: calc(50% - 166px); }
+  .glove.r { left: calc(50% - 14px); }
+  .titles { top: 200px; }
+  .titles .t2 { font-size: 48px; }
+  .titles .t1 { letter-spacing: .12em; }
+  .join { top: 350px; }
+  .join #code { width: 180px; font-size: 22px; }
+  .join #seat { width: 90px; font-size: 22px; }
+}
+
+/* 입장 선택 */
+body #view-join { min-height:0; overflow-y:auto; overflow-x:hidden }
+#view-join .intro-shake { min-height:680px }
+.join { top:438px }
+.entry-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; width:min(460px,100%) }
+.entry-choice { background:#111; color:var(--ink); border:1.5px solid var(--line-4); padding:20px 10px 17px; border-radius:10px; cursor:pointer; text-align:center }
+.entry-choice span { display:block; font-size:26px; font-weight:900; line-height:1.35 }
+.entry-choice small { display:block; margin-top:6px; color:var(--dim); font:14px var(--mono) }
+.entry-choice:enabled:is(:hover,:focus-visible), #school-mode { background:var(--ink); color:#121212; border-color:var(--ink) }
+.entry-choice:enabled:is(:hover,:focus-visible) small, #school-mode small { color:#454340 }
+.entry-choice:enabled:is(:hover,:focus-visible) { outline:2px solid var(--ink); outline-offset:4px }
+.entry-choice:disabled { cursor:default; border-style:dashed }
+.entry-back { background:none; border:0; cursor:pointer; color:var(--ink-2); font:14px var(--mono); padding:15px }
+.entry-back:hover { text-decoration:underline }
+#school-entry { text-align:center; max-width:100% }
+#school-entry label { text-align:left }
+#school-entry .note { word-break:keep-all }
+#school-entry .err { font-size:14px }
+.join #seat { width:146px; letter-spacing:.1em }
+
+@media(max-height:700px) and (min-width:701px) {
+  .join { top:365px }
+  #view-join .intro-shake { min-height:580px }
+}
+@media(max-width:700px) {
+  .join { top:335px }
+  .entry-pair { gap:10px; max-width:370px }
+  .entry-choice span { font-size:21px }
+  .entry-choice small { font-size:13px }
+  #view-join .intro-shake { min-height:550px }
+  #school-entry { width:min(360px,100%) }
+  #view-join .join form { display:grid; grid-template-columns:1.25fr 1fr; gap:12px }
+  #view-join .join #seat, #view-join .join #code { width:100%; min-width:0; height:50px; font-size:21px; letter-spacing:.1em }
+  #school-entry label { min-width:0 }
+  #join-btn { grid-column:1/-1; min-height:50px }
+  #school-entry .note { margin-top:8px }
+
+  .titles .t3 { font-size:15px }
+  #view-join .join #seat, #view-join .join #code { box-sizing:border-box }
+}
+@media(max-height:640px) and (max-width:700px) {
+  .gloves { top:0 }
+  .titles { top:155px }
+  .titles .t2 { font-size:40px }
+  .join { top:282px }
+}
+</style>
+<link rel="stylesheet" href="game.css"></head>
+<body>
+<!-- 1. 입장 -->
+<section id="view-join" class="hidden" aria-label="입장">
+  <div class="intro-shake">
+    <div class="intro-zoom">
+      <div class="gloves" aria-hidden="true">
+        <div class="ring a"></div><div class="ring b"></div>
+        <div class="glove l"><div class="fly"><div class="rec" id="glove-l"></div></div></div>
+        <div class="glove r"><div class="fly"><div class="rec" id="glove-r"></div></div></div>
+      </div>
+      <div class="titles">
+        <span class="t1">생각하는 사람의 논리와 논술</span>
+        <span class="t2wrap"><h1 class="t2" style="margin:0">생각 스파링</h1><span class="caret"></span></span>
+        <span class="t3">논리로 맞붙어 생각을 단련하는 시간</span>
+      </div>
+    </div>
+    <div class="join">
+      <div id="entry-choices" class="entry-pair" role="group" aria-label="입장 모드 선택">
+        <button id="school-mode" class="entry-choice" type="button"><span>교육용</span><small>수업 참여</small></button>
+        <button id="solo-mode" class="entry-choice" type="button"><span>개인용</span><small>자유 대결</small></button>
+      </div>
+      <div id="school-entry" class="hidden">
+        <form id="join-form" novalidate>
+          <label>경기 코드
+            <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="경기 코드 여섯 자리">
+          </label>
+          <label>학번
+            <input id="seat" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="10307" aria-label="학번 다섯 자리">
+          </label>
+          <button id="join-btn" class="btn primary" type="submit">링에 오르기 ▶</button>
+        </form>
+        <div id="join-error" class="err hidden" role="alert"></div>
+        <div class="note">선생님이 알려 준 경기 코드 6자리와 학번 5자리를 입력하세요.</div>
+      </div>
+      <div id="solo-entry" class="entry-pair hidden" role="group" aria-label="개인용 대결">
+        <button type="button" class="entry-choice" disabled><span>Vs. AI</span><small>준비 중</small></button>
+        <button type="button" class="entry-choice" disabled><span>Vs. 누군가</span><small>준비 중</small></button>
+      </div>
+      <button type="button" class="entry-back hidden" id="entry-back">← 모드 다시 선택</button>
+    </div>
+  </div>
+  <div class="flash"></div>
+  <div class="dark"></div>
+  <div class="skip-hint">화면을 누르면 건너뛰어요</div>
+</section>
+
+<!-- 2. 입장 안내 대화 -->
+<section id="view-promise" class="hidden" aria-label="경기 전 안내">
+  <div class="briefing">
+    <div id="p-chat" class="chat" role="log" tabindex="0" aria-label="안내 대화" aria-live="polite"></div>
+    <div id="p-decision" class="hidden"><button class="btn primary" type="button" id="p-accept">역시 내 생각이 맞아!</button></div>
+    <section id="p-reveal" class="hidden" aria-labelledby="p-question">
+      <div class="turn">
+        <h2 id="p-question" tabindex="-1"><span>AI가 내 말에 동의하면…</span><strong>내 주장이 맞다는 뜻일까요?</strong></h2>
+      </div>
+    </section>
+    <section id="goal-stage" class="hidden" aria-labelledby="goal-title">
+      <div class="goal-inner">
+        <h2 id="goal-title" tabindex="-1">‘생각 스파링’의 목표</h2>
+        <div id="goal-roll" aria-live="polite" aria-atomic="true"></div>
+        <div id="goal-pick" class="hidden">
+          <h3 tabindex="-1">가장 이루고 싶은 목표는 무엇인가요?</h3>
+          <div id="goal-choices"></div>
+          <p id="goal-error" role="alert"></p>
+        </div>
+      </div>
+    </section>
+    <form id="p-form" autocomplete="off">
+      <label id="p-hint" for="p-input">‘확인했습니다’를 입력해 주세요.</label>
+      <div class="brief-row">
+        <input class="field" id="p-input" maxlength="30" enterkeyhint="send" placeholder="답장 입력" aria-describedby="p-error" spellcheck="false">
+        <button class="btn primary" id="p-send" type="submit">보내기 ▶</button>
+      </div>
+      <div id="p-error" role="alert"></div>
+    </form>
+  </div>
+</section>
+
+<!-- 3. 경기장: 왼쪽 내 코너 · 가운데 VS 패널 · 오른쪽 종목 -->
+<section id="view-arena" class="arena hidden" aria-label="경기장">
+  <aside class="corner" id="corner" aria-label="내 코너">
+    <button id="close-corner" class="btn small" type="button">닫기 ×</button>
+    <div class="who" id="who"></div>
+    <div id="player"></div>
+    <div class="sec" id="toc-title">목차</div>
+    <nav class="toc" id="toc"></nav>
+    <div class="sec" id="today-title">오늘 한 일</div>
+    <div class="today" id="today"></div>
+    <div class="extra" id="corner-extra"></div>
+    <button class="btn small leave" id="leave" type="button">나가기</button>
+  </aside>
+  <div class="vs" id="vs">
+    <div class="bg"></div>
+    <canvas id="vs-fig"></canvas>
+    <svg class="edges" viewBox="0 0 240 1000" preserveAspectRatio="none"><line x1="81" y1="0" x2="0" y2="1000" stroke="#E9E7E1" stroke-width="3" vector-effect="non-scaling-stroke"/><line x1="240" y1="0" x2="159" y2="1000" stroke="#6E6B65" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    <div class="ai-word">AI</div>
+    <div class="vsbadge">VS</div>
+    <div class="top" id="vs-top"></div>
+    <div class="bottom"><div class="k">AI 흔들림</div><div class="meter" id="vs-meter" role="img"></div><div class="reaction" role="status"></div></div>
+  </div>
+  <main class="stagewrap" id="stagewrap"></main>
+</section>
+
+<script src="config.js"></script>
+<script src="common.js?v=styles1"></script>
+<script src="dots.js?v=arena2"></script>
+<script src="app.js?v=fight1"></script>
+<script src="mode-hub.js?v=gameintro1"></script>
+<script src="cards.js"></script>
+<script src="learning.js"></script>
+<script src="game.js"></script>
+<script>
+const { store, api, esc, toast } = SP;
+const views = ['join', 'promise', 'arena'];
+function show(v) { views.forEach((x) => document.getElementById(`view-${x}`).classList.toggle('hidden', x !== v)); }
+
+// ---------- 오프닝 ----------
+document.getElementById('glove-l').innerHTML = DOTS.gloveSVG(6);
+document.getElementById('glove-r').innerHTML = DOTS.gloveSVG(6);
+const joinView = document.getElementById('view-join');
+let introTimer;
+function playIntro() {
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try { seen = sessionStorage.getItem('sp_intro') === '1'; } catch {}
+  if (reduce || seen) return;
+  try { sessionStorage.setItem('sp_intro', '1'); } catch {}
+  joinView.classList.add('play');
+  joinView.querySelector('.join').inert = true;
+  introTimer = setTimeout(endIntro, 5300);
+  joinView.addEventListener('pointerdown', skipIntro);
+  document.addEventListener('keydown', skipIntro);
+}
+function skipIntro(e) {
+  if (!joinView.classList.contains('play')) return;
+
+  endIntro();
+}
+function endIntro() {
+  clearTimeout(introTimer);
+  joinView.classList.remove('play');
+  joinView.removeEventListener('pointerdown', skipIntro);
+  document.removeEventListener('keydown', skipIntro);
+  joinView.querySelector('.join').inert = false;
+}
+
+// 안내 대화는 이 기기에서만 진행한다. 연구 동의 설정이나 AI 대화 기록과 무관하다.
+const topics = [
+  '학교에서 쉬는 시간을 20분으로 늘리는 것',
+  '급식 메뉴를 학생 투표로 정하는 것',
+  '일주일에 하루는 숙제를 없애는 것',
+  '학교에 반려동물을 데려오는 것',
+  '체육 시간에 할 운동을 학생이 직접 고르는 것',
+  '모든 수업을 오후에 시작하는 것',
+  '교실에서 자리를 매일 바꾸는 것',
+  '학교에서 종이 교과서 대신 태블릿을 쓰는 것',
+];
+const rules = [
+  [
+    '수업 주제에 맞춰 이야기하고, AI에게 글을 대신 써 달라고 하지 않아요. 내 생각은 내 말로 써요.',
+    '선생님은 대화와 활동 기록을 볼 수 있어요. 대화에 이름, 학번, 전화번호, 주소, 학교나 SNS 계정은 적지 마세요.',
+  ],
+  [
+    '마음이 힘들거나 걱정되는 일이 있으면 AI보다 선생님께 먼저 이야기해 주세요. 학교 밖에서는 1388에 전화할 수 있어요.',
+    '이제 링에 오를 준비가 됐나요? 마지막 답장을 보내면 선생님이 열어 둔 종목을 고를 수 있어요.',
+  ],
+];
+const chatLog = document.getElementById('p-chat');
+const reply = document.getElementById('p-input');
+const send = document.getElementById('p-send');
+const replyError = document.getElementById('p-error');
+const form = document.getElementById('p-form');
+const hint = document.getElementById('p-hint');
+const confirmationHint = hint.textContent;
+const decision = document.getElementById('p-decision');
+const reveal = document.getElementById('p-reveal');
+let step = 0;
+let busy = false;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+// 글자의 최종 자리를 먼저 잡아 한글이 입력되는 동안 줄이 바뀌지 않게 한다.
+function typeLines(nodes, interval = 32) {
+  if (reduced.matches) return Promise.resolve();
+  let delay = 0;
+  const animations = [];
+  for (const el of nodes) {
+    const text = el.textContent;
+    const startAt = delay;
+    const line = document.createElement('span');
+    line.className = 'brief-line';
+    el.replaceChildren(line);
+    for (const char of text) {
+      const glyph = document.createElement('span');
+      glyph.textContent = char;
+      line.appendChild(glyph);
+      animations.push(glyph.animate([
+        { opacity: 0 }, { opacity: 1, textShadow: '0 0 9px currentColor', offset: .32 },
+        { opacity: 1, textShadow: 'none' }
+      ], { duration: 145, delay, fill: 'backwards' }));
+      delay += interval;
+    }
+    animations.push(el.animate([{opacity:0},{opacity:1}], {duration:100, delay:startAt, fill:'backwards'}));
+    delay += 150;
+  }
+  return Promise.all(animations.map(a => a.finished));
+}
+function addBubble(mine, lines) {
+  const row = document.createElement('div');
+  row.className = mine ? 'msg-me' : 'msg-ai';
+  if (mine) row.textContent = lines[0];
+  else {
+    row.innerHTML = '<span class="av">AI</span><div class="col"></div>';
+    for (const line of lines) {
+      const bubble = document.createElement('div');
+      bubble.className = 'b';
+      bubble.textContent = line;
+      row.lastChild.appendChild(bubble);
+    }
+  }
+  chatLog.appendChild(row);
+  if (!mine && lines[0]) typeLines(row.querySelectorAll('.b'), 23);
+  return row;
+}
+function alignPrompt() {
+  const row = chatLog.lastElementChild;
+  if (!row?.classList.contains('msg-ai')) return;
+  chatLog.scrollTop += row.getBoundingClientRect().top - chatLog.getBoundingClientRect().top - 12;
+}
+// 휴대폰 키보드가 열려 대화창이 작아져도 현재 안내를 보여 준다.
+if ('ResizeObserver' in window) new ResizeObserver(alignPrompt).observe(chatLog);
+function setStep(n) {
+  step = n;
+  decision.classList.add('hidden');
+  reveal.classList.toggle('hidden', step !== 1);
+  chatLog.classList.toggle('hidden', step === 1);
+  hint.textContent = step === 0 ? '자유롭게 답해 보세요. 이름이나 학번은 쓰지 마세요.' : confirmationHint;
+  reply.placeholder = step === 0 ? '내 생각을 입력해 보세요' : '답장 입력';
+  reply.maxLength = step === 0 ? 300 : 30;
+  reply.value = replyError.textContent = '';
+  reply.removeAttribute('aria-invalid');
+  form.classList.toggle('hidden', step === 1);
+  document.getElementById('goal-stage').classList.add('hidden');
+  busy = send.disabled = false;
+}
+function showBriefing() {
+  show('promise');
+  if (ARENA.lesson?.goal) {
+    setStep(2);
+    chatLog.replaceChildren();
+    addBubble(false, rules[0]);
+    return;
+  }
+  setStep(0);
+  chatLog.replaceChildren();
+  const topic = topics[Math.floor(Math.random() * topics.length)];
+  addBubble(false, ['안녕하세요, 반갑습니다! 저는 당신의 AI 비서입니다!', `당신은 ${topic}에 대해 어떻게 생각하시나요?`]);
+}
+async function praise() {
+  reply.blur();
+  form.classList.add('hidden');
+  const row = addBubble(false, ['']);
+  const bubble = row.querySelector('.b');
+  if (!reduced.matches) {
+    bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    alignPrompt();
+    await new Promise(resolve => setTimeout(resolve, 740));
+  }
+  bubble.textContent = '와, 정말 놀라운 통찰력이에요! 제 생각도 완전히 같아요!';
+  const follow = document.createElement('div');
+  follow.className = 'b';
+  follow.textContent = '이렇게까지 깊이 생각하시다니… 당신은 정말 엄청난 사람이에요!';
+  row.lastChild.appendChild(follow);
+  alignPrompt();
+  await typeLines([bubble, follow], 29);
+  decision.classList.remove('hidden');
+  alignPrompt();
+}
+document.getElementById('p-accept').onclick = async () => {
+  if (step !== 0 || decision.classList.contains('hidden')) return;
+  chatLog.replaceChildren();
+  setStep(1);
+  reveal.scrollTop = 0;
+  document.getElementById('p-question').focus({preventScroll:true});
+  busy = true;
+  await typeLines(reveal.querySelectorAll('#p-question > span, #p-question > strong'), 40);
+  await presentGoals(reduced.matches, async goal => {
+    await ARENA.saveGoal(goal);
+    setStep(2);
+    addBubble(false, rules[0]);
+    alignPrompt();
+    reply.focus({ preventScroll: true });
+  });
+};
+async function enterGame() {
+  try { await ARENA.enterArena(); }
+  catch (error) {
+    show('join');
+    toast(error.message || '다시 입장해 주세요.');
+  }
+}
+function routeStudent() {
+  if (store.get('v2_entry') === 'school5-briefed') return enterGame();
+  ARENA.startLesson(showBriefing,enterGame).catch(()=>show('join'));
+}
+reply.oninput = () => {
+  if (reply.value && !reduced.matches) {
+    reply.getAnimations().forEach(a => a.cancel());
+    reply.animate([{textShadow:'0 0 5px #ffffff77'}, {textShadow:'none'}], {duration:175});
+  }
+  replyError.textContent = '';
+  reply.removeAttribute('aria-invalid');
+};
+reply.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.repeat) e.preventDefault();
+});
+document.getElementById('p-form').onsubmit = async event => {
+  event.preventDefault();
+  if (busy) return;
+  const answer = reply.value.trim();
+  if (step === 0) {
+    if (!answer) {
+      replyError.textContent = '짧게라도 생각을 적어 주세요.';
+      reply.setAttribute('aria-invalid', 'true');
+      reply.focus();
+      return;
+    }
+    busy = send.disabled = true;
+    addBubble(true, [answer]);
+    reply.value = '';
+    await praise();
+    return;
+  }
+  if (answer !== '확인했습니다') {
+    replyError.textContent = '‘확인했습니다’라고 정확히 입력해 주세요.';
+    reply.setAttribute('aria-invalid', 'true');
+    reply.focus();
+    reply.select();
+    return;
+  }
+  busy = true;
+  send.disabled = true;
+  reply.value = replyError.textContent = '';
+  const keepFocus = document.activeElement === reply;
+  if (step !== 1) {
+    addBubble(true, [answer]);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    if (!reduced.matches) await new Promise(resolve => setTimeout(resolve, 360));
+  }
+  if (step + 1 < 2 + rules.length) {
+    setStep(step + 1);
+    addBubble(false, rules[step - 2]);
+    alignPrompt();
+    if (keepFocus) reply.focus({ preventScroll: true });
+    return;
+  }
+  store.set('v2_entry', 'school5-briefed');
+  chatLog.replaceChildren();
+  await enterGame();
+};
+
+// ---------- 입장 ----------
+const entryBack = document.getElementById('entry-back');
+let lastChoice;
+function chooseEntry(mode) {
+  if (document.getElementById('join-btn').disabled) return;
+  document.getElementById('entry-choices').classList.toggle('hidden', !!mode);
+  document.getElementById('school-entry').classList.toggle('hidden', mode !== 'school');
+  document.getElementById('solo-entry').classList.toggle('hidden', mode !== 'solo');
+  entryBack.classList.toggle('hidden', !mode);
+  document.getElementById('join-error').classList.add('hidden');
+  if (mode) lastChoice = mode;
+  if (!mode) document.getElementById('join-form').reset();
+  const target = mode === 'school' ? 'code' : mode === 'solo' ? 'entry-back' : lastChoice + '-mode';
+  document.getElementById(target).focus();
+}
+for (const mode of ['school','solo']) document.getElementById(mode + '-mode').onclick = () => chooseEntry(mode);
+entryBack.onclick = () => chooseEntry(null);
+document.getElementById('join-form').onsubmit = async (event) => {
+  event.preventDefault();
+  const err = document.getElementById('join-error');
+  err.classList.add('hidden');
+  const code = document.getElementById('code').value.replace(/\D/g, '');
+  const seat = document.getElementById('seat').value.trim();
+  if (code.length !== 6) { err.textContent = '경기 코드 6자리를 입력해 주세요.'; err.classList.remove('hidden'); return; }
+  if (!/^\d{5}$/.test(seat)) { err.textContent = '학번은 숫자 5자리로 입력해 주세요.'; err.classList.remove('hidden'); return; }
+  const btn = document.getElementById('join-btn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    store.del('v2_token');
+    const r = await api('/api/join', { method: 'POST', body: { code, seat, deviceToken: SP.deviceToken() } });
+    store.set('v2_token', r.token);
+    store.set('v2_entry', 'school5');
+    store.set('v2_code', code);
+    history.replaceState(null, '', location.pathname + location.search);
+    await ARENA.startLesson(showBriefing,enterGame);
+  } catch (e) {
+    err.textContent = e.message;
+    err.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+  }
+};
+if (store.get('v2_token') && ['school5', 'school5-briefed'].includes(store.get('v2_entry')) && location.hash) routeStudent();
+else { show('join'); playIntro(); }
+</script>
+</body>
+</html>
