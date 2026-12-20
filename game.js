@@ -99,7 +99,13 @@
   async function send(action, b = {}) {
     const st = await api('/api/s/play', {
       method: 'POST',
-      body: { action, version: A.lesson.version, request: crypto.randomUUID(), ...b },
+      body: {
+        action,
+        version: A.lesson.version,
+        request: crypto.randomUUID(),
+        mode: ['yellow', 'question', 'sparring'].includes(A.lesson.mode) ? A.lesson.mode : undefined,
+        ...b,
+      },
     });
     A.apply(st);
   }
@@ -706,7 +712,7 @@
           try {
             const old = A.lesson,
               st = await api('/api/s/state'),
-              l = st.lessons.find((x) => x.current);
+              l = st.lessons.find((x) => x.current && x.mode === old.mode) || st.lessons.find((x) => x.current);
             if (!view.isConnected || busy) return;
             if (l.version !== old.version || l.done !== old.done || l.closed !== old.closed) {
               A.apply(st);

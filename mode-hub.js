@@ -10,6 +10,9 @@
   A.register('hub', {
     top: () => ({ k: `${A.st.session.lessonNo}차시`, big: 'READY' }),
     async mount(view) {
+      // 선생님이 수업 중에 종목을 켜고 끌 수 있으니, 종목 고르기에 올 때마다 새로 읽는다.
+      try { await A.refresh(); } catch {}
+      if (!view.isConnected) return;
       const { body } = A.frame(view, { kicker: '종목 고르기', title: '어떤 종목으로 붙어 볼까?', foot: false });
       const q = A.st.session.question || A.st.session.topic || '';
       const done = A.doneMap();
@@ -24,7 +27,7 @@
       body.innerHTML = `${q ? `<p class="hint" style="margin:0 0 14px">오늘의 논제 · ${esc(q)}</p>` : ''}
         <nav class="menu">${LIST.map(([k, name, d]) => {
           const on = A.allowed(k);
-          const st = k === 'records' ? '언제나' : !on ? '잠김' : done[k] ? '완료 ✓' : k === 'sparring' && A.lesson?.sparring?.length ? '진행 중' : '열림';
+          const st = k === 'records' ? '언제나' : !on ? '잠김' : done[k] ? '완료 ✓' : k === 'sparring' && A.pick('sparring')?.mode === 'sparring' && A.pick('sparring').sparring?.length ? '진행 중' : '열림';
           return `<a href="#${k}" data-k="${k}" class="${on ? '' : 'off'}" ${on ? '' : 'aria-disabled="true"'}><span class="n">${icon(k)}</span><div><b>${name}</b><span class="d">${d}</span></div><span class="st">${st}</span></a>`;
         }).join('')}</nav>
         <p class="hint" style="margin-top:16px">선생님이 연 종목만 고를 수 있어요. 잠긴 종목은 흐리게 보여요.</p>`;

@@ -76,6 +76,7 @@
     A.onTick = null;
     A.setExtra(null);
     A.mode = name;
+    if (A.records) A.lesson = A.pick(name);
     $('#vs').dataset.mode = name;
     const view = document.createElement('section');
     view.className = 'view in';
@@ -229,10 +230,23 @@
       <p>${reasons.filter(Boolean).map((r, i) => `${'①②③'[i]} ${esc(r)}`).join('<br>')}</p></div>`);
   };
 
-  A.doneMap = () => ({[A.lesson.mode]: A.lesson.done});
+  // 한 차시 코드에 종목이 여러 개 묶여 있다. 지금 종목의 기록을 고르고, 없으면 차시의 첫 기록을 쓴다.
+  A.pick = (m) =>
+    A.records.find((l) => l.current && l.mode === m) ||
+    A.records.find((l) => l.current && A.st.session.modes.includes(l.mode)) ||
+    A.records.find((l) => l.current);
+  A.doneMap = () => Object.fromEntries(A.records.filter((l) => l.current).map((l) => [l.mode, l.done]));
   const doneMap=A.doneMap;
   function todayLines(){
-    const l=A.lesson;
+    if(A.mode==='hub'&&A.records){
+      // 종목 고르기에서는 이 차시의 켜진 종목을 모두 요약한다.
+      const out=[];
+      for(const l of A.records.filter(x=>x.current&&A.st.session.modes.includes(x.mode)))out.push(...linesOf(l));
+      return out;
+    }
+    return linesOf(A.lesson);
+  }
+  function linesOf(l){
     if(!l)return [];
     if(l.mode==='yellow')return [['옐로카드',l.flags.length+'장 제출'],...(l.done?[['맞힌 카드',l.flags.filter(f=>f.result==='맞힘').length+'장']]:[])];
     if(l.mode==='question')return [['질문',l.turns.length+'번'],['찾은 허점',l.count+'곳']];
@@ -277,7 +291,7 @@
 
   // 상태와 오늘 기록을 다시 읽는다
   A.apply = st => {
-    A.st=st; A.records=st.lessons; A.lesson=A.records.find(l=>l.current);
+    A.st=st; A.records=st.lessons; A.lesson=A.pick(A.mode);
     renderCorner(); A.setExtra(null); A.setLevel(A.lesson.level);
     return st;
   };
@@ -292,7 +306,8 @@
     await A.refresh();
 
     await A.beforeArena();
-    A.go(A.lesson.closed||A.lesson.persona?A.lesson.mode:location.hash.slice(1) || 'hub', { push: true });
+    // 한 차시에 종목이 여러 개라 입장하면 종목 고르기부터 보여 준다(주소에 종목이 있으면 그 종목).
+    A.go(location.hash.slice(1) || 'hub', { push: true });
   };
   const closeCorner = () => {
     $('#corner').classList.remove('open');
