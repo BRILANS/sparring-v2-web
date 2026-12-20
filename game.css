@@ -302,6 +302,21 @@
   opacity: 0.75;
   transform: translateY(-0.04em);
 }
+#goal-pick .goal-ask {
+  margin: 0 0 6px;
+  color: #e5c573;
+  font-weight: 800;
+  font-size: clamp(15px, 2.4vw, 19px);
+  letter-spacing: 0.02em;
+}
+#goal-thanks {
+  margin: 0;
+  font-size: clamp(22px, 4.2vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  animation: brief-arrive 0.32s ease-out both;
+}
+#goal-thanks:focus { outline: none; }
 #goal-pick h3 {
   font-size: clamp(21px, 4vw, 34px);
   margin: 0 0 30px;

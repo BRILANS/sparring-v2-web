@@ -55,7 +55,7 @@
     for (const [i, text] of CARDS.goals.entries()) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.innerHTML = `<b>${number(i + 1)}</b><span>${text}</span><i aria-hidden="true">→</i>`;
+      b.innerHTML = `<b>${number(i + 1)}</b><span>${text}</span>`;
       b.onclick = async () => {
         for (const item of choices.children) item.disabled = true;
         try {
